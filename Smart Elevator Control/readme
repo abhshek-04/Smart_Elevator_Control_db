@@ -1,0 +1,121 @@
+Building [icon: home, color: blue] {
+  building_id int pk
+  name varchar(150)
+  address varchar(300)
+  city varchar(100)
+  building_type ENUM('CORPORATE', 'MALL', 'AIRPORT', 'HOSPITAL', 'RESIDENTIAL')
+  total_floors int
+  created_at timestamp
+}
+
+Floor [icon: layers, color: indigo] {
+  floor_id int pk
+  building_id int fk
+  floor_number int
+  floor_label varchar(50)
+  is_lobby boolean
+  is_restricted boolean
+}
+
+Elevator_Shaft [icon: arrow-up, color: purple] {
+  shaft_id int pk
+  building_id int fk
+  shaft_code varchar(20)
+  zone varchar(50)
+  min_floor int
+  max_floor int
+}
+
+Elevator [icon: box, color: teal] {
+  elevator_id int pk
+  shaft_id int fk
+  building_id int fk
+  elevator_code varchar(20)
+  capacity_kg decimal(7,2)
+  max_passengers int
+  manufacturer varchar(100)
+  installation_date date
+  is_active boolean
+}
+
+Elevator_Status [icon: activity, color: green] {
+  status_id int pk
+  elevator_id int fk
+  current_floor_id int fk
+  status ENUM('IDLE', 'MOVING_UP', 'MOVING_DOWN', 'MAINTENANCE', 'DISABLED')
+  door_status ENUM('OPEN', 'CLOSED')
+  last_updated timestamp
+}
+
+Elevator_Floor_Service [icon: link, color: orange] {
+  service_id int pk
+  elevator_id int fk
+  floor_id int fk
+  is_express boolean
+}
+
+Floor_Request [icon: bell, color: yellow] {
+  request_id int pk
+  floor_id int fk
+  building_id int fk
+  direction ENUM('UP', 'DOWN')
+  destination_floor_id int fk
+  requested_at timestamp
+  status ENUM('PENDING', 'ASSIGNED', 'COMPLETED', 'CANCELLED')
+}
+
+Ride_Assignment [icon: navigation, color: pink] {
+  assignment_id int pk
+  request_id int fk
+  elevator_id int fk
+  assigned_at timestamp
+  estimated_arrival_secs int
+  assignment_status ENUM('ASSIGNED', 'PICKED_UP', 'COMPLETED', 'FAILED')
+}
+
+Ride_Log [icon: clock, color: red] {
+  log_id int pk
+  assignment_id int fk
+  elevator_id int fk
+  pickup_floor_id int fk
+  dropoff_floor_id int fk
+  boarded_at timestamp
+  exited_at timestamp
+  duration_secs int
+  passenger_count int
+}
+
+Maintenance_Record [icon: tool, color: brown] {
+  maintenance_id int pk
+  elevator_id int fk
+  maintenance_type ENUM('SCHEDULED', 'EMERGENCY', 'INSPECTION')
+  description text
+  technician_name varchar(100)
+  started_at timestamp
+  completed_at timestamp
+  status ENUM('ONGOING', 'COMPLETED')
+  parts_replaced text
+  next_service_date date
+}
+
+// entitiy point
+
+
+Building.building_id < Floor.building_id
+Building.building_id < Elevator_Shaft.building_id
+Building.building_id < Elevator.building_id
+Building.building_id < Floor_Request.building_id
+Elevator_Shaft.shaft_id < Elevator.shaft_id
+Elevator.elevator_id < Elevator_Status.elevator_id
+Elevator.elevator_id < Elevator_Floor_Service.elevator_id
+Floor.floor_id < Elevator_Floor_Service.floor_id
+Floor.floor_id < Floor_Request.floor_id
+Floor.floor_id < Floor_Request.destination_floor_id
+Floor.floor_id < Ride_Log.pickup_floor_id
+Floor.floor_id < Ride_Log.dropoff_floor_id
+Elevator_Status.current_floor_id - Floor.floor_id
+Floor_Request.request_id - Ride_Assignment.request_id
+Elevator.elevator_id < Ride_Assignment.elevator_id
+Ride_Assignment.assignment_id - Ride_Log.assignment_id
+Elevator.elevator_id < Ride_Log.elevator_id
+Elevator.elevator_id < Maintenance_Record.elevator_id
